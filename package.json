@@ -1,0 +1,12 @@
+{
+  "name": "carrera-track-designer",
+  "version": "0.1.0",
+  "description": "Generate closed Carrera Digital 124/132 slot-car layouts, with bridges, from a piece inventory.",
+  "license": "MIT",
+  "main": "docs/solver.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "cli": "node cli.js"
+  },
+  "engines": { "node": ">=18" }
+}
