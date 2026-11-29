@@ -53,10 +53,11 @@ summary{cursor:pointer;font-weight:600}
 .fig-num{font-size:26px;white-space:nowrap}
 .figs span{display:block;font-size:13px;color:var(--mute)}
 .stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:min(62vh,560px);overflow:hidden}
-.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.stage>svg{position:absolute;inset:52px 8px 8px 8px;width:calc(100% - 16px);height:calc(100% - 60px)}
 .tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:2}
 .tools button{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer}
-.legend{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;z-index:2;background:color-mix(in srgb,var(--panel) 85%,transparent);padding:4px 8px;border-radius:6px}
+[hidden]{display:none!important}
+.legend{font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap}
 .legend i{display:inline-block;width:22px;height:8px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
 .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -113,8 +114,8 @@ tr.up td{background:color-mix(in srgb,var(--amber) 14%,transparent)}
         <div class="tools"><button type="button" id="rot">Rotate</button><button type="button" id="mir">Mirror</button></div>
         <div class="empty" id="empty">Searching for layouts…</div>
         <svg id="svg" role="img" aria-label="Selected track layout"></svg>
-        <div class="legend"><span><i style="background:var(--asph)"></i>Floor level</span><span><i style="background:var(--amber)"></i>Raised (bridge and ramps)</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 4px,#fff 4px 8px)"></i>Start/finish</span></div>
       </div>
+      <div class="legend"><span><i style="background:var(--asph)"></i>Floor level</span><span><i style="background:var(--amber)"></i>Raised (bridge and ramps)</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 4px,#fff 4px 8px)"></i>Start/finish</span></div>
     </section>
   </div>
 </div>
