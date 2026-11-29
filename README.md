@@ -44,7 +44,7 @@ Carrera does not publish a full geometry sheet. These values come from retailer/
 | Lane change section left / right | 20030343 / 20030345 | 2 standard straights long (690 mm, per Carrera catalogue) |
 | Double lane change section | 20030347 | 690 mm |
 | Lane-change curve L/R, in→out / out→in | 20030362–65 | curve 1, 60° (two 30° sections, assumed), turning direction fixed |
-| Pit lane set | 20030356 | entry lane change + standard straight + exit lane change on the main track (1035 mm); single-lane pit road on the **left** of the travel direction, must be on the floor with free space beside it |
+| Pit lane set | 20030356 | 3 pieces on the main track: split lane (pit entry) + standard straight + joined lane (pit exit), 1035 mm; single-lane pit road on the **left** of the travel direction, must be on the floor with free space beside it |
 | Mono-rail pit extension | 20030341 | +1 single-lane straight of pit road; uses one of your standard straights alongside |
 | Narrow section left / right | 20030350 / 20030351 | 690 mm |
 | Check lane | 20030371 | 1 standard straight (length assumed) |

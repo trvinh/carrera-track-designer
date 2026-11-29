@@ -161,7 +161,7 @@ const INV = [
   ['XLOI', 'Lane-change curve L, out→in', '60°, curve 1 · 20030363', 0, 'Lane changers'],
   ['XRIO', 'Lane-change curve R, in→out', '60°, curve 1 · 20030364', 0, 'Lane changers'],
   ['XROI', 'Lane-change curve R, out→in', '60°, curve 1 · 20030365', 0, 'Lane changers'],
-  ['PIT', 'Pit lane set', '3 straights long, pit on the left · 20030356', 0, 'Pit lane and timing'],
+  ['PIT', 'Pit lane set', 'split lane + straight + joined lane, pit on the left · 20030356', 0, 'Pit lane and timing'],
   ['MONO', 'Mono-rail pit extension', '+1 straight of pit road · 20030341', 0, 'Pit lane and timing'],
   ['NAL', 'Narrow section, left', 'lanes join · 2 straights · 20030350', 0, 'Pit lane and timing'],
   ['NAR', 'Narrow section, right', 'lanes join · 2 straights · 20030351', 0, 'Pit lane and timing'],
@@ -434,7 +434,7 @@ function render() {
       const c = S.CATALOG[p.type];
       const d = p.dir === 0 ? 'straight' : ((p.dir > 0) !== mirror ? 'left' : 'right');
       let label = c.label;
-      if (p.type === 'PIT') label += ext ? ` (entry, ${1 + ext} straights, exit; ${ext} mono-rail extension${ext > 1 ? 's' : ''})` : ' (entry, straight, exit)';
+      if (p.type === 'PIT') label += ext ? ` (split lane, ${1 + ext} straights, joined lane; ${ext} mono-rail extension${ext > 1 ? 's' : ''})` : ' (split lane, straight, joined lane)';
       return `<tr class="${p.z0 > 0 || p.z1 > 0 ? 'up' : ''}"><td class="n">${i + 1}</td><td class="ic">${icon(p.type)}</td><td>${esc(label)}</td><td>${d}</td><td class="n">${p.z0 > 0 ? p.z0 : '–'}</td></tr>`;
     }).join('') + '</tbody>';
 }
