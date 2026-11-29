@@ -3,7 +3,7 @@
 Generate closed **Carrera Digital 124 / 132 (and Evolution)** slot-car layouts from the pieces you own, including bridges where the track crosses itself, and get a numbered build order with support heights.
 
 - **Web app:** open `docs/index.html` in a browser (no build step, no dependencies). It can also be served with GitHub Pages from the `docs/` folder.
-- **CLI:** `node cli.js --S 22 --C1 8 --bridges 1`
+- **CLI:** `node cli.js --S 22 --C1 8 --bridges 1` (add `--PIT 1 --MONO 1 --LCL 1 ...`, see `node cli.js -h`)
 - **Library:** `const { solve } = require('./docs/solver.js')`
 
 ## Example
@@ -33,9 +33,23 @@ Carrera does not publish a full geometry sheet. These values come from retailer/
 | 1/3, 1/4 straight | 20610, 20612 | 115 mm, 86.25 mm |
 | Curve 1/60° | 20571 | 60°, centre radius 300 mm (inner edge ~200, outer ~400 mm), 6 per circle |
 | Curve 1/30° | 20577 | 30°, same radius as curve 1 |
-| Curve 2/30°, 3/30° | 20572, 20573 | 30°, radius +198 mm per step (curves nest one track width apart) |
+| Curve 2/30°, 3/30° | 20572, 20573 | 30°, radius +200 mm per step (Carrera: outer edges of R1–R4 at 0.4 / 0.6 / 0.8 / 1.0 m) |
 | Curve 4/15° | 20578 | 15° |
 | Track width | | 198 mm (two lanes ~100 mm apart) |
+
+### DIGITAL special pieces
+
+| Piece | Art. no. | Model |
+|---|---|---|
+| Lane change section left / right | 20030343 / 20030345 | 2 standard straights long (690 mm, per Carrera catalogue) |
+| Double lane change section | 20030347 | 690 mm |
+| Lane-change curve L/R, in→out / out→in | 20030362–65 | curve 1, 60° (two 30° sections, assumed), turning direction fixed |
+| Pit lane set | 20030356 | entry lane change + standard straight + exit lane change on the main track (1035 mm); single-lane pit road on the **left** of the travel direction, must be on the floor with free space beside it |
+| Mono-rail pit extension | 20030341 | +1 single-lane straight of pit road; uses one of your standard straights alongside |
+| Narrow section left / right | 20030350 / 20030351 | 690 mm |
+| Check lane | 20030371 | 1 standard straight (length assumed) |
+
+All special straights are whole multiples of a standard straight, so the closure search treats them as standard straights and swaps them into straight runs afterwards. Lane changers and the pit lane work in one driving direction only, so layouts that contain them are never mirrored or reversed. The piece drawings in the web app are schematic top views, not product photos.
 
 **Bridges** are not a special piece: they are ordinary track raised on supports. A bridge is modelled as a required clearance (default 100 mm) over the lower track plus a maximum ramp grade (default 10 %), so a ramp is about 1 m (≈3 straights) each side. The start/finish piece is always kept on the floor.
 
@@ -61,4 +75,4 @@ npm test          # node:test suite, no dependencies (Node ≥ 18)
 node cli.js -h
 ```
 
-Ideas for later: lane changers and pit lane, Carrera's flat crossing (20587), banked curves, discrete support heights, export to PNG/PDF.
+Ideas for later: Carrera's flat crossing (20587), chicane (20030373), banked curves, discrete support heights, export to PNG/PDF.

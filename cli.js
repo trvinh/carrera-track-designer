@@ -10,16 +10,25 @@ const get = (name, def) => {
   return i >= 0 && i + 1 < args.length ? args[i + 1] : def;
 };
 if (args.includes('--help') || args.includes('-h')) {
-  console.log(`Usage: node cli.js [--S n] [--S3 n] [--S4 n] [--C1 n] [--C1h n] [--C2 n] [--C3 n] [--C4 n]
-                   [--bridges 0|1|2|any] [--leftovers] [--top n] [--time seconds] [--json]
+  console.log(`Usage: node cli.js [--<piece> n ...] [--bridges 0|1|2|any] [--leftovers] [--top n] [--time seconds] [--json]
   --S        standard straights, including the start/finish piece (default 22)
+  --S3 --S4  1/3 and 1/4 straights
   --C1       curves 1/60° (default 8); C1h = 1/30°, C2 = 2/30°, C3 = 3/30°, C4 = 4/15°
+  --LCL --LCR       lane change section left / right (20030343 / 20030345)
+  --DLC             double lane change (20030347)
+  --XLIO --XLOI     lane-change curve left, inside->outside / outside->inside (20030362/63)
+  --XRIO --XROI     lane-change curve right, inside->outside / outside->inside (20030364/65)
+  --PIT             pit lane set (20030356), at most 1
+  --MONO            mono-rail pit extensions (20030341); each uses one standard straight
+  --NAL --NAR       narrow section left / right (20030350 / 20030351)
+  --CHK             check lane (20030371)
   --bridges  number of track crossings to build as bridges (default 1)`);
   process.exit(0);
 }
 
 const inv = { SF: 1 };
-for (const k of ['S', 'S3', 'S4', 'C1', 'C1h', 'C2', 'C3', 'C4']) {
+const KEYS = ['S', 'S3', 'S4', 'C1', 'C1h', 'C2', 'C3', 'C4', 'LCL', 'LCR', 'DLC', 'XLIO', 'XLOI', 'XRIO', 'XROI', 'PIT', 'MONO', 'NAL', 'NAR', 'CHK'];
+for (const k of KEYS) {
   const def = k === 'S' ? 22 : k === 'C1' ? 8 : 0;
   const v = Number(get(k, def));
   if (!Number.isInteger(v) || v < 0) { console.error(`--${k} must be a non-negative integer`); process.exit(2); }
@@ -48,8 +57,9 @@ top.forEach((s, n) => {
     `${s.bridges} bridge(s), closing gap ${s.closeErr.toFixed(1)} mm`);
   s.pieces.forEach((p, i) => {
     const c = S.CATALOG[p.type];
+    const ext = p.type === 'PIT' && inv.MONO ? ` + ${inv.MONO} mono-rail extension(s)` : '';
     const turn = p.dir === 0 ? '' : p.dir > 0 ? ' left' : ' right';
     const z = p.z0 > 0 ? `  support ${p.z0} mm` : '';
-    console.log(`  ${String(i + 1).padStart(2)}. ${c.label}${turn}${z}`);
+    console.log(`  ${String(i + 1).padStart(2)}. ${c.label}${ext}${turn}${z}`);
   });
 });

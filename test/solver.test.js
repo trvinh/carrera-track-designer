@@ -95,3 +95,49 @@ test('same seed gives the same answer', () => {
   const b = S.solve(inv, { maxBridges: 0, timeBudgetMs: 5000 }).solutions.map((s) => s.key).sort();
   assert.deepEqual(a, b);
 });
+
+test('special pieces: lane changers, double, check lane are all used', () => {
+  const inv = { SF: 1, S: 15, C1: 8, LCL: 1, LCR: 1, DLC: 1, CHK: 1 };
+  const opt = { maxBridges: 0, timeBudgetMs: 2000 };
+  const r = S.solve(inv, opt);
+  assert.ok(r.solutions.length > 0);
+  for (const s of r.solutions) {
+    const used = {};
+    for (const [t] of s.seq) used[t] = (used[t] || 0) + 1;
+    for (const t of ['LCL', 'LCR', 'DLC', 'CHK']) assert.equal(used[t], 1, t);
+    // specials replace standard straights: 15 S + 2+2+2+1 units of special length
+    assert.equal(used.S, 15);
+    assert.ok(S.analyse(s.seq, OPT(opt)).ok);
+  }
+});
+
+test('pit lane sits on the floor with a clear road on its left', () => {
+  const inv = { SF: 1, S: 18, C1: 8, PIT: 1, MONO: 1 };
+  const opt = { maxBridges: 1, timeBudgetMs: 3000 };
+  const r = S.solve(inv, opt);
+  assert.ok(r.solutions.length > 0);
+  for (const s of r.solutions) {
+    assert.equal(s.pits.length, 1);
+    const pc = s.pieces[s.pits[0].piece];
+    assert.equal(pc.type, 'PIT');
+    assert.ok(Math.abs(pc.s1 - pc.s0 - 4 * 345) < 1e-6); // set (3 straights) + 1 extension
+    assert.equal(pc.z0, 0); assert.equal(pc.z1, 0);
+    // road is to the left of the travel direction
+    const r0 = s.pits[0].road[0];
+    const h = pc.h0 * Math.PI / 180;
+    const cross = Math.cos(h) * (r0.y - pc.y0) - Math.sin(h) * (r0.x - pc.x0);
+    assert.ok(cross > 0, 'pit road must be on the left');
+  }
+});
+
+test('lane-change curves keep their fixed turning direction', () => {
+  const inv = { SF: 1, S: 16, C1: 6, XLIO: 1, XLOI: 1 };
+  const r = S.solve(inv, { maxBridges: 0, timeBudgetMs: 2000 });
+  assert.ok(r.solutions.length > 0);
+  for (const s of r.solutions) for (const [t, d] of s.seq) if (t === 'XLIO' || t === 'XLOI') assert.equal(d, 1);
+});
+
+test('inventory errors are reported', () => {
+  assert.throws(() => S.solve({ SF: 1, S: 10, C1: 6, MONO: 1 }), /need a pit lane/);
+  assert.throws(() => S.solve({ SF: 1, S: 10, C1: 6, PIT: 2 }), /one pit lane/);
+});

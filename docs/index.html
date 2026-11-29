@@ -23,16 +23,22 @@ h2{font-size:26px;margin:0 0 12px}
 .lede{color:var(--mute);margin:6px 0 0;max-width:62ch}
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:18px}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-@media(min-width:900px){.main{grid-template-columns:320px minmax(0,1fr)}}
+@media(min-width:900px){.main{grid-template-columns:380px minmax(0,1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
 .ctrl{order:2}.plan{order:1}
 @media(min-width:900px){.ctrl{order:1}.plan{order:2}}
-.inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.inv{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px 8px;align-items:center}
+.grp{grid-column:1/-1;font:600 14px Barlow,sans-serif;color:var(--mute);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.grp:first-child{margin-top:0;padding-top:0;border-top:0}
+.ico{width:44px;height:25px;display:block}
+td.ic{width:44px;padding-block:2px}
+td.ic .ico{width:40px;height:23px}
+.tools button:disabled{opacity:.4;cursor:not-allowed}
 .inv label{font-size:15px}.inv small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
 .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.step button{width:36px;height:40px;border:0;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.step button{width:32px;height:40px;border:0;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
 .step button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.step input{width:46px;height:40px;border:0;border-inline:1px solid var(--line);background:transparent;color:var(--ink);text-align:center;font:600 16px Barlow,sans-serif;-moz-appearance:textfield}
+.step input{width:40px;height:40px;border:0;border-inline:1px solid var(--line);background:transparent;color:var(--ink);text-align:center;font:600 16px Barlow,sans-serif;-moz-appearance:textfield}
 .step input::-webkit-inner-spin-button{-webkit-appearance:none}
 .sub{font:600 14px Barlow,sans-serif;color:var(--mute);margin:18px 0 8px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -85,7 +91,7 @@ tr.up td{background:color-mix(in srgb,var(--amber) 14%,transparent)}
   <div class="top">
     <div>
       <h1>Carrera Track Designer</h1>
-      <p class="lede">Enter the pieces you own. It finds closed Digital 124/132 layouts that use them, with bridges where the track crosses itself, and gives you the build order.</p>
+      <p class="lede">Enter the pieces you own, including lane changers and the pit lane. It finds closed Digital 124/132 layouts that use them, with bridges where the track crosses itself, and gives you the build order.</p>
     </div>
   </div>
   <div class="main">
@@ -115,7 +121,7 @@ tr.up td{background:color-mix(in srgb,var(--amber) 14%,transparent)}
         <div class="empty" id="empty">Searching for layouts…</div>
         <svg id="svg" role="img" aria-label="Selected track layout"></svg>
       </div>
-      <div class="legend"><span><i style="background:var(--asph)"></i>Floor level</span><span><i style="background:var(--amber)"></i>Raised (bridge and ramps)</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 4px,#fff 4px 8px)"></i>Start/finish</span></div>
+      <div class="legend"><span><i style="background:var(--asph)"></i>Floor level</span><span><i style="background:var(--amber)"></i>Raised (bridge and ramps)</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 4px,#fff 4px 8px)"></i>Start/finish</span><span><i style="background:var(--red)"></i>Lane change</span><span><i style="background:var(--amber);height:4px"></i>Check lane</span></div>
     </section>
   </div>
 </div>
@@ -129,7 +135,7 @@ tr.up td{background:color-mix(in srgb,var(--amber) 14%,transparent)}
 <div class="band" style="padding-top:0">
   <div class="sheet">
     <div><h2>Piece list</h2><div class="scroll"><table id="plist"></table></div>
-      <p class="note">Bridges are ordinary track pieces raised on Carrera supports. Support heights are the height of the track surface at each joint; use the nearest support set you have and keep ramps even. Dimensions are approximate (straight 345 mm, track 198 mm wide, curve 1 about 300 mm centre radius), and the closing gap shows how much joint play a layout relies on.</p></div>
+      <p class="note">Bridges are ordinary track pieces raised on Carrera supports. Support heights are the height of the track surface at each joint; use the nearest support set you have and keep ramps even. Dimensions are approximate (straight 345 mm, track 198 mm wide, curve 1 about 300 mm centre radius, outer edges of curves 1 to 4 at 0.4, 0.6, 0.8 and 1.0 m), and the closing gap shows how much joint play a layout relies on. Lane changers, the double lane change and the pit lane work in one driving direction only, and the pit road is drawn on the left of the travel direction as Carrera requires. Piece drawings are schematic top views, not product photos.</p></div>
     <div><h2>Build order</h2><div class="scroll"><table id="order"></table></div></div>
   </div>
 </div>
@@ -138,22 +144,77 @@ tr.up td{background:color-mix(in srgb,var(--amber) 14%,transparent)}
 <script>
 {
 const S = window.CarreraSolver;
+// [key, name, note, default count, group]
 const INV = [
-  ['S', 'Standard straight', 'incl. 1 start/finish · 20509', 22],
-  ['S3', '1/3 straight', '20610', 0],
-  ['S4', '1/4 straight', '20612', 0],
-  ['C1', 'Curve 1/60°', '6 per circle · 20571', 8],
-  ['C1h', 'Curve 1/30°', '12 per circle · 20577', 0],
-  ['C2', 'Curve 2/30°', '20572', 0],
-  ['C3', 'Curve 3/30°', '20573', 0],
-  ['C4', 'Curve 4/15°', '20578', 0],
+  ['S', 'Standard straight', 'incl. 1 start/finish · 20509', 22, 'Straights'],
+  ['S3', '1/3 straight', '115 mm · 20611', 0, 'Straights'],
+  ['S4', '1/4 straight', '86 mm · 20612', 0, 'Straights'],
+  ['C1', 'Curve 1/60°', '6 per circle · 20571', 8, 'Curves'],
+  ['C1h', 'Curve 1/30°', '12 per circle · 20577', 0, 'Curves'],
+  ['C2', 'Curve 2/30°', '20572', 0, 'Curves'],
+  ['C3', 'Curve 3/30°', '20573', 0, 'Curves'],
+  ['C4', 'Curve 4/15°', '20578', 0, 'Curves'],
+  ['LCL', 'Lane change, left', '2 straights long · 20030343', 0, 'Lane changers'],
+  ['LCR', 'Lane change, right', '2 straights long · 20030345', 0, 'Lane changers'],
+  ['DLC', 'Double lane change', '2 straights long · 20030347', 0, 'Lane changers'],
+  ['XLIO', 'Lane-change curve L, in→out', '60°, curve 1 · 20030362', 0, 'Lane changers'],
+  ['XLOI', 'Lane-change curve L, out→in', '60°, curve 1 · 20030363', 0, 'Lane changers'],
+  ['XRIO', 'Lane-change curve R, in→out', '60°, curve 1 · 20030364', 0, 'Lane changers'],
+  ['XROI', 'Lane-change curve R, out→in', '60°, curve 1 · 20030365', 0, 'Lane changers'],
+  ['PIT', 'Pit lane set', '3 straights long, pit on the left · 20030356', 0, 'Pit lane and timing'],
+  ['MONO', 'Mono-rail pit extension', '+1 straight of pit road · 20030341', 0, 'Pit lane and timing'],
+  ['NAL', 'Narrow section, left', 'lanes join · 2 straights · 20030350', 0, 'Pit lane and timing'],
+  ['NAR', 'Narrow section, right', 'lanes join · 2 straights · 20030351', 0, 'Pit lane and timing'],
+  ['CHK', 'Check lane', 'sector timing · 1 straight · 20030371', 0, 'Pit lane and timing'],
 ];
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let autoRot = true, lastClear = 100, bridges = '1', results = [], sel = 0, rot = 0, mirror = false;
+let autoRot = true, lastClear = 100, bridges = '1', results = [], sel = 0, rot = 0, mirror = false, lastInv = {};
 
-$('inv').innerHTML = INV.map(([k, name, note, v]) =>
-  `<label for="n-${k}">${name}<small>${note}</small></label><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Fewer">−</button><input id="n-${k}" type="number" min="0" max="60" value="${v}"><button type="button" data-k="${k}" data-d="1" aria-label="More">+</button></div>`).join('');
+// ---------- piece icons (schematic top views, drawn in the plan's colours) ----------
+function icon(k) {
+  const T = 'var(--asph)', K = 'var(--kerb)', L = 'var(--lane)', R = 'var(--red)', A = 'var(--amber)';
+  const band = (x, w) => `<rect x="${x}" y="6" width="${w}" height="24" rx="2" fill="${T}" stroke="${K}" stroke-width="1.5"/><path d="M${x + 1} 12.5H${x + w - 1}M${x + 1} 23.5H${x + w - 1}" stroke="${L}" stroke-width="1.2"/>`;
+  const arc = (ang, rIn) => {
+    const cx = 32 - 0, cy = 34 + rIn, r0 = rIn, r1 = rIn + 22, a0 = -90 - ang / 2, a1 = -90 + ang / 2;
+    const p = (r, a) => `${(cx + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(cy + r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+    const lane = (r) => `<path d="M${p(r, a0)}A${r} ${r} 0 0 1 ${p(r, a1)}" stroke="${L}" stroke-width="1.2" fill="none"/>`;
+    return `<path d="M${p(r1, a0)}A${r1} ${r1} 0 0 1 ${p(r1, a1)}L${p(r0, a1)}A${r0} ${r0} 0 0 0 ${p(r0, a0)}Z" fill="${T}" stroke="${K}" stroke-width="1.5"/>${lane(r0 + 6)}${lane(r1 - 6)}`;
+  };
+  let g = '';
+  switch (k) {
+    case 'S': g = band(4, 56) + '<path d="M30 6v24" stroke="var(--panel)" stroke-width="1"/>'; break;
+    case 'S3': g = band(22, 20); break;
+    case 'S4': g = band(24, 16); break;
+    case 'C1': g = arc(60, 14); break;
+    case 'C1h': g = arc(30, 14); break;
+    case 'C2': g = arc(30, 26); break;
+    case 'C3': g = arc(30, 38); break;
+    case 'C4': g = arc(15, 50); break;
+    case 'LCL': g = band(4, 56) + `<path d="M16 23.5L46 12.5" stroke="${R}" stroke-width="2.2"/>`; break;
+    case 'LCR': g = band(4, 56) + `<path d="M16 12.5L46 23.5" stroke="${R}" stroke-width="2.2"/>`; break;
+    case 'DLC': g = band(4, 56) + `<path d="M16 23.5L46 12.5M16 12.5L46 23.5" stroke="${R}" stroke-width="2.2"/>`; break;
+    case 'XLIO': case 'XLOI': case 'XRIO': case 'XROI': {
+      const flip = k[1] === 'R' ? ' transform="translate(64 0) scale(-1 1)"' : '';
+      const up = k.endsWith('IO');
+      g = `<g${flip}>${arc(60, 14)}<path d="${up ? 'M18 24Q32 10 46 13' : 'M18 13Q32 10 46 24'}" stroke="${R}" stroke-width="2.2" fill="none"/></g>`;
+      break;
+    }
+    case 'PIT': g = `<rect x="4" y="18" width="56" height="16" rx="2" fill="${T}" stroke="${K}" stroke-width="1.5"/><path d="M5 23H59M5 29H59" stroke="${L}" stroke-width="1.1"/><rect x="16" y="3" width="32" height="9" rx="2" fill="${T}" stroke="${K}" stroke-width="1.2"/><path d="M8 23L16 7.5H48L56 23" stroke="${R}" stroke-width="2" fill="none"/><text x="32" y="10.5" font-size="7" font-weight="700" text-anchor="middle" fill="#fff" font-family="Barlow,sans-serif">PIT</text>`; break;
+    case 'MONO': g = `<rect x="8" y="12" width="48" height="12" rx="2" fill="${T}" stroke="${K}" stroke-width="1.5"/><path d="M9 18H55" stroke="${L}" stroke-width="1.2"/>`; break;
+    case 'NAL': case 'NAR': g = band(4, 56) + `<path d="M6 12.5L26 18H38L58 12.5M6 23.5L26 18M38 18L58 23.5" stroke="${R}" stroke-width="1.8" fill="none"/>`; break;
+    case 'CHK': g = band(4, 56) + `<path d="M28 7v22M36 7v22" stroke="${A}" stroke-width="3"/>`; break;
+    case 'SF': g = band(4, 56) + `<path d="M30 7v22" stroke="#fff" stroke-width="4" stroke-dasharray="3 3"/>`; break;
+  }
+  return `<svg class="ico" viewBox="0 0 64 36" aria-hidden="true">${g}</svg>`;
+}
+
+let group = '';
+$('inv').innerHTML = INV.map(([k, name, note, v, grp]) => {
+  const head = grp !== group ? `<div class="grp">${esc(grp)}</div>` : '';
+  group = grp;
+  return `${head}${icon(k)}<label for="n-${k}">${esc(name)}<small>${esc(note)}</small></label><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Fewer">−</button><input id="n-${k}" type="number" min="0" max="60" value="${v}"><button type="button" data-k="${k}" data-d="1" aria-label="More">+</button></div>`;
+}).join('');
 $('inv').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-k]'); if (!b) return;
   const i = $('n-' + b.dataset.k); i.value = Math.max(0, (+i.value || 0) + +b.dataset.d);
@@ -175,11 +236,11 @@ function run() {
     closeTol: +$('tol').value || 6, timeBudgetMs: (+$('time').value || 4) * 1000,
     geometry: { r1: +$('r1').value || 300 },
   };
-  lastClear = opt.clearance;
+  lastClear = opt.clearance; lastInv = inv;
   $('go').disabled = true; $('msg').textContent = 'Searching…';
   setTimeout(() => {
     let r;
-    try { r = S.solve(inv, opt); } catch (err) { $('msg').textContent = err.message; $('go').disabled = false; return; }
+    try { r = S.solve(inv, opt); } catch (err) { $('msg').textContent = err.message; results = []; $('go').disabled = false; render(); return; }
     results = r.solutions; sel = 0; autoRot = true; mirror = false;
     sortResults();
     const st = r.stats;
@@ -192,10 +253,12 @@ function run() {
 }
 
 function explainNone(inv, opt, st) {
-  const curves = INV.filter(([k]) => k[0] === 'C').reduce((a, [k]) => a + inv[k] * S.CATALOG[k].ang, 0);
+  const curves = Object.keys(inv).filter((k) => S.CATALOG[k] && S.CATALOG[k].kind === 'curve').reduce((a, k) => a + inv[k] * S.CATALOG[k].ang, 0);
   if (curves < 360) return 'No layout: the curves add up to less than a full circle (360°).';
-  if (opt.minBridges > 0 && (st.rejected['too few bridges'] || 0) > 0)
-    return `Closed loops exist, but none crosses itself with these pieces. A crossing needs the track to turn the other way somewhere; with only 60° curves a figure-8 needs ten of them, or try leftovers / more curves.`;
+  const rej = st.rejected;
+  if (rej['pit lane blocked'] || rej['pit lane on a ramp']) return 'Loops close, but the pit lane never fits: it needs a long flat straight with free space on its left. Add straights or try without a bridge.';
+  if (opt.minBridges > 0 && (rej['too few bridges'] || 0) > 0)
+    return 'Closed loops exist, but none crosses itself with these pieces. With only 60° curves, a crossing layout closes exactly with twelve of them; try "Any" bridges, leftovers, or more curves.';
   return 'No closed layout found. Try allowing leftovers, a larger closing gap, or a longer search.';
 }
 
@@ -211,21 +274,34 @@ $('sort').addEventListener('change', () => { const cur = results[sel]; sortResul
 
 // ---------- drawing ----------
 const W2 = S.DEFAULTS.trackWidth / 2;
-function transformPts(s) {
+const LANE = 50; // lane offset from the centre line, mm
+// world (mm, y up) -> screen (y down), with the view's rotation and mirror
+function tf(x, y) {
   const r = (rot % 4) * Math.PI / 2;
-  return s.pts.map((p) => {
-    let x = mirror ? -p.x : p.x, y = p.y;
-    return { ...p, x: x * Math.cos(r) - y * Math.sin(r), y: -(x * Math.sin(r) + y * Math.cos(r)) };
-  });
+  const xm = mirror ? -x : x;
+  return { x: xm * Math.cos(r) - y * Math.sin(r), y: -(xm * Math.sin(r) + y * Math.cos(r)) };
 }
 function bbox(pts) {
   let a = [Infinity, Infinity, -Infinity, -Infinity];
   for (const p of pts) { a[0] = Math.min(a[0], p.x); a[1] = Math.min(a[1], p.y); a[2] = Math.max(a[2], p.x); a[3] = Math.max(a[3], p.y); }
   return a;
 }
+// point on piece i at fraction f of its length, shifted `off` mm to the left of travel
+function along(s, i, f, off) {
+  const own = s.pts.filter((p) => p.pi === i);
+  const pc = s.pieces[i];
+  const target = pc.s0 + f * (pc.s1 - pc.s0);
+  let p = own[0];
+  for (const q of own) if (Math.abs(q.s - target) < Math.abs(p.s - target)) p = q;
+  const h = p.h * Math.PI / 180;
+  return tf(p.x - Math.sin(h) * off, p.y + Math.cos(h) * off);
+}
+const LC_PATHS = { LCL: [[-1, 1]], LCR: [[1, -1]], DLC: [[-1, 1], [1, -1]], XLIO: [[1, -1]], XLOI: [[-1, 1]], XRIO: [[-1, 1]], XROI: [[1, -1]] };
 function trackSvg(s, big) {
-  const pts = transformPts(s);
-  const b = bbox(pts), pad = W2 + (big ? 140 : 40);
+  const pts = s.pts.map((p) => Object.assign(tf(p.x, p.y), { z: p.z, pi: p.pi, s: p.s }));
+  const extra = [];
+  for (const pit of s.pits) for (const r of pit.road) extra.push(tf(r.x, r.y));
+  const b = bbox(pts.concat(extra)), pad = W2 + (big ? 140 : 40);
   const vb = [b[0] - pad, b[1] - pad, b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad];
   const H = lastClear, n = pts.length;
   const segs = [];
@@ -233,43 +309,81 @@ function trackSvg(s, big) {
     const p = pts[i], q = pts[(i + 1) % n];
     segs.push({ p, q, z: Math.max(p.z, q.z) });
   }
-  // floor first, raised track painted on top in order of height
   const order = segs.slice().sort((a, b) => a.z - b.z);
   const col = (z) => z <= 0 ? 'var(--asph)' : `color-mix(in srgb,var(--amber) ${Math.round(35 + 65 * Math.min(1, z / H))}%,var(--asph))`;
-  const seg = (o, w, c, extra = '') => `<line x1="${o.p.x.toFixed(1)}" y1="${o.p.y.toFixed(1)}" x2="${o.q.x.toFixed(1)}" y2="${o.q.y.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+  const seg = (o, w, c) => `<line x1="${o.p.x.toFixed(1)}" y1="${o.p.y.toFixed(1)}" x2="${o.q.x.toFixed(1)}" y2="${o.q.y.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const poly = (arr, w, c, extraAttr = '') => `<polyline points="${arr.map((p) => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extraAttr}/>`;
   let out = '';
-  // kerbs then asphalt, floor level first and raised track on top of it
+  // pit road underneath everything
+  for (const pit of s.pits) {
+    const road = pit.road.map((r) => tf(r.x, r.y));
+    const a = along(s, pit.piece, 0.04, LANE), z = along(s, pit.piece, 0.96, LANE);
+    const full = [a, ...road, z];
+    out += poly(full, S.PIT_LANE_WIDTH + 14, 'var(--kerb)') + poly(full, S.PIT_LANE_WIDTH, 'var(--asph)');
+    if (big) {
+      out += poly(full, 7, 'var(--lane)', 'stroke-opacity=".75"');
+      const m = road[Math.floor(road.length / 2)];
+      out += `<text x="${m.x.toFixed(1)}" y="${m.y.toFixed(1)}" font-size="64" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#fff" font-family="Barlow, sans-serif" stroke="var(--asph)" stroke-width="18" paint-order="stroke">PIT</text>`;
+    }
+  }
   const floor = order.filter((o) => o.z <= 0), up = order.filter((o) => o.z > 0);
   if (big) for (const o of up) out += seg({ p: { x: o.p.x + 22, y: o.p.y + 26 }, q: { x: o.q.x + 22, y: o.q.y + 26 } }, 2 * W2 + 10, 'rgba(0,0,0,.18)');
   for (const o of floor) out += seg(o, 2 * W2 + 16, 'var(--kerb)');
   for (const o of floor) out += seg(o, 2 * W2, col(0));
   for (const o of up) out += seg(o, 2 * W2 + 16, 'var(--amber)');
   for (const o of up) out += seg(o, 2 * W2, col(o.z));
-  if (big) {
-    // lane slots: offset centre line by +-~50 mm
-    for (const off of [-50, 50]) {
-      const lane = pts.map((p, i) => {
-        const q = pts[(i + 1) % n], o = pts[(i - 1 + n) % n];
-        const dx = q.x - o.x, dy = q.y - o.y, L = Math.hypot(dx, dy) || 1;
-        return [p.x - dy / L * off, p.y + dx / L * off];
-      });
-      out += `<polyline points="${lane.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')} ${lane[0][0].toFixed(1)},${lane[0][1].toFixed(1)}" fill="none" stroke="var(--lane)" stroke-opacity=".75" stroke-width="7"/>`;
+  const lanesFor = (keep) => {
+    let o = '';
+    for (const off of [-LANE, LANE]) {
+      let run = [];
+      const flush = () => { if (run.length > 1) o += poly(run, 7, 'var(--lane)', 'stroke-opacity=".75"'); run = []; };
+      for (let k = 0; k <= s.pts.length; k++) {
+        const p = s.pts[k % s.pts.length];
+        if (!keep(p)) { flush(); continue; }
+        const h = p.h * Math.PI / 180;
+        run.push(tf(p.x - Math.sin(h) * off, p.y + Math.cos(h) * off));
+      }
+      flush();
     }
-    // redraw raised segments on top of lanes of the lower pass
-    const top = order.filter((o) => o.z >= H * 0.6);
-    for (const o of top) out += seg(o, 2 * W2 + 16, 'var(--amber)');
-    for (const o of top) out += seg(o, 2 * W2, col(o.z));
-    // joints and piece numbers
-    s.pieces.forEach((pc, i) => {
-      const mid = pts.find((p) => p.pi === i && p.s >= (pc.s0 + pc.s1) / 2) || pts[0];
-      const j = pts.find((p) => p.pi === i) || pts[0];
-      const k = pts[(pts.indexOf(j) + 1) % n];
-      const dx = k.x - j.x, dy = k.y - j.y, L = Math.hypot(dx, dy) || 1;
-      out += `<line x1="${(j.x - dy / L * W2).toFixed(1)}" y1="${(j.y + dx / L * W2).toFixed(1)}" x2="${(j.x + dy / L * W2).toFixed(1)}" y2="${(j.y - dx / L * W2).toFixed(1)}" stroke="var(--bg)" stroke-width="6"/>`;
-      out += `<text x="${mid.x.toFixed(1)}" y="${mid.y.toFixed(1)}" font-size="62" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#fff" font-family="Barlow, sans-serif">${i + 1}</text>`;
-    });
+    return o;
+  };
+  const isTop = (i) => Math.max(s.pieces[i].z0, s.pieces[i].z1) >= H * 0.6 || s.pts.some((p) => p.pi === i && p.z >= H * 0.6);
+  const decor = (i) => {
+    const pc = s.pieces[i], t = pc.type;
+    const w = big ? 12 : 26;
+    let o = '';
+    if (LC_PATHS[t]) for (const [from, to] of LC_PATHS[t]) {
+      const a = along(s, i, 0.2, from * LANE), m = along(s, i, 0.5, 0), z = along(s, i, 0.8, to * LANE);
+      o += `<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${m.x.toFixed(1)} ${m.y.toFixed(1)} ${z.x.toFixed(1)} ${z.y.toFixed(1)}" stroke="var(--red)" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+    }
+    if (t === 'NAL' || t === 'NAR') for (const side of [-1, 1]) {
+      const a = along(s, i, 0.05, side * LANE), m1 = along(s, i, 0.35, 0), m2 = along(s, i, 0.65, 0), z = along(s, i, 0.95, side * LANE);
+      o += poly([a, m1, m2, z], w, 'var(--red)');
+    }
+    if (t === 'CHK') for (const f of [0.4, 0.6]) {
+      const a = along(s, i, f, W2 - 8), z = along(s, i, f, -W2 + 8);
+      o += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${z.x.toFixed(1)}" y2="${z.y.toFixed(1)}" stroke="var(--amber)" stroke-width="${big ? 18 : 30}"/>`;
+    }
+    if (big) {
+      const j0 = along(s, i, 0, W2), j1 = along(s, i, 0, -W2), mid = along(s, i, 0.5, 0);
+      o += `<line x1="${j0.x.toFixed(1)}" y1="${j0.y.toFixed(1)}" x2="${j1.x.toFixed(1)}" y2="${j1.y.toFixed(1)}" stroke="var(--bg)" stroke-width="6"/>`;
+      o += `<text x="${mid.x.toFixed(1)}" y="${mid.y.toFixed(1)}" font-size="62" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="#fff" stroke="${isTop(i) ? 'color-mix(in srgb,var(--amber) 70%,var(--asph))' : 'var(--asph)'}" stroke-width="14" paint-order="stroke" font-family="Barlow, sans-serif">${i + 1}</text>`;
+    }
+    return o;
+  };
+  const idx = s.pieces.map((_, i) => i);
+  // lower layer: lanes and markings of everything that is not on the bridge deck
+  if (big) out += lanesFor((p) => p.z < H * 0.6);
+  for (const i of idx.filter((i) => !isTop(i))) out += decor(i);
+  // bridge deck on top, then its own lanes and markings
+  const top = order.filter((o) => o.z >= H * 0.6);
+  for (const o of top) out += seg(o, 2 * W2 + 16, 'var(--amber)');
+  for (const o of top) out += seg(o, 2 * W2, col(o.z));
+  if (big) out += lanesFor((p) => p.z >= H * 0.6);
+  for (const i of idx.filter(isTop)) out += decor(i);
+  if (big) {
     // start/finish chequer and travel arrow
-    const sf = pts.filter((p) => p.pi === 0), m = sf[Math.floor(sf.length / 2)], m2 = sf[Math.floor(sf.length / 2) + 1];
+    const m = along(s, 0, 0.35, 0), m2 = along(s, 0, 0.6, 0);
     const ang = Math.atan2(m2.y - m.y, m2.x - m.x) * 180 / Math.PI;
     let chk = '';
     for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) chk += `<rect x="${r * 25 - 25}" y="${c * W2 / 4 - W2}" width="25" height="${W2 / 4}" fill="${(r + c) % 2 ? '#111' : '#fff'}"/>`;
@@ -279,14 +393,17 @@ function trackSvg(s, big) {
   return `<svg viewBox="${vb.map((v) => v.toFixed(0)).join(' ')}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
 }
 
+const PIECE_ORDER = ['SF', 'S', 'S3', 'S4', 'C1', 'C1h', 'C2', 'C3', 'C4', 'LCL', 'LCR', 'DLC', 'XLIO', 'XLOI', 'XRIO', 'XROI', 'PIT', 'NAL', 'NAR', 'CHK'];
 function render() {
   $('count').textContent = results.length ? `Layouts (${results.length})` : 'Layouts';
   $('strip').innerHTML = results.slice(0, 60).map((s, i) => `<button type="button" class="card" data-i="${i}" aria-pressed="${i === sel}">${trackSvg(s, false)}<b>${(s.bbox.w / 10).toFixed(0)} × ${(s.bbox.h / 10).toFixed(0)} cm</b><br><span>${s.bridges ? s.bridges + (s.bridges > 1 ? ' bridges' : ' bridge') : 'no bridge'} · ${(s.length / 1000).toFixed(1)} m</span></button>`).join('');
   const s = results[sel];
   $('empty').hidden = !!s;
   if (!s) { $('empty').textContent = 'No layout yet. Adjust the pieces and search again.'; $('svg').innerHTML = ''; $('figs').innerHTML = ''; $('plist').innerHTML = ''; $('order').innerHTML = ''; return; }
+  if (s.handed) mirror = false;
+  $('mir').disabled = s.handed;
+  $('mir').title = s.handed ? 'Lane changers and the pit lane only work one way round, so this layout cannot be mirrored with the same pieces.' : '';
   if (autoRot) {
-    // turn the plan to match the shape of the drawing area
     const box = $('stage').getBoundingClientRect();
     rot = ((box.width >= box.height) === (s.bbox.w >= s.bbox.h)) ? 0 : 1;
     autoRot = false;
@@ -304,15 +421,21 @@ function render() {
   // piece list
   const used = {};
   for (const [t] of s.seq) used[t] = (used[t] || 0) + 1;
+  const ext = lastInv.MONO || 0;
+  if (used.PIT && ext) used.S = (used.S || 0) + ext; // extensions run beside standard straights
   const supports = s.pieces.filter((p) => p.z0 > 0).length;
-  $('plist').innerHTML = `<thead><tr><th>Piece</th><th>Art. no.</th><th class="n">Count</th></tr></thead><tbody>` +
-    Object.entries(used).map(([t, c]) => `<tr><td>${esc(S.CATALOG[t].label)}</td><td>${esc(S.CATALOG[t].art)}</td><td class="n">${c}</td></tr>`).join('') +
-    (supports ? `<tr><td>Supports (one per raised joint)</td><td>–</td><td class="n">${supports}</td></tr>` : '') + '</tbody>';
-  $('order').innerHTML = `<thead><tr><th class="n">#</th><th>Piece</th><th>Turn</th><th class="n">Height at start, mm</th></tr></thead><tbody>` +
+  const rows = PIECE_ORDER.filter((t) => used[t]).map((t) => [t, S.CATALOG[t].label, S.CATALOG[t].art, used[t]]);
+  if (used.PIT && ext) rows.push(['MONO', 'Mono-rail pit extension', '20030341', ext]);
+  $('plist').innerHTML = `<thead><tr><th></th><th>Piece</th><th>Art. no.</th><th class="n">Count</th></tr></thead><tbody>` +
+    rows.map(([t, l, a, c]) => `<tr><td class="ic">${icon(t)}</td><td>${esc(l)}</td><td>${esc(a)}</td><td class="n">${c}</td></tr>`).join('') +
+    (supports ? `<tr><td></td><td>Supports (one per raised joint)</td><td>–</td><td class="n">${supports}</td></tr>` : '') + '</tbody>';
+  $('order').innerHTML = `<thead><tr><th class="n">#</th><th></th><th>Piece</th><th>Turn</th><th class="n">Height at start, mm</th></tr></thead><tbody>` +
     s.pieces.map((p, i) => {
       const c = S.CATALOG[p.type];
       const d = p.dir === 0 ? 'straight' : ((p.dir > 0) !== mirror ? 'left' : 'right');
-      return `<tr class="${p.z0 > 0 || p.z1 > 0 ? 'up' : ''}"><td class="n">${i + 1}</td><td>${esc(c.label)}</td><td>${d}</td><td class="n">${p.z0 > 0 ? p.z0 : '–'}</td></tr>`;
+      let label = c.label;
+      if (p.type === 'PIT') label += ext ? ` (entry, ${1 + ext} straights, exit; ${ext} mono-rail extension${ext > 1 ? 's' : ''})` : ' (entry, straight, exit)';
+      return `<tr class="${p.z0 > 0 || p.z1 > 0 ? 'up' : ''}"><td class="n">${i + 1}</td><td class="ic">${icon(p.type)}</td><td>${esc(label)}</td><td>${d}</td><td class="n">${p.z0 > 0 ? p.z0 : '–'}</td></tr>`;
     }).join('') + '</tbody>';
 }
 $('strip').addEventListener('click', (e) => { const c = e.target.closest('.card'); if (!c) return; sel = +c.dataset.i; autoRot = true; mirror = false; render(); });
